@@ -75,3 +75,28 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:6;back
 @keyframes glow{to{border-color:var(--p)}}
 .drop{position:fixed;top:-30px;z-index:5;pointer-events:none;font:700 .9rem "Share Tech Mono",monospace;white-space:nowrap}
 #mute{position:fixed;left:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px) + 58px);z-index:10;width:48px;height:48px;border:1px solid var(--g);background:#0b0416;color:var(--g);font-size:1.15rem;cursor:pointer;display:none}#mute.on{display:block}
+
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{touch-action:manipulation}
+img,video{max-width:100%;height:auto}
+html.ph body::after{display:none}
+html.ph #rain{display:none}
+html.ph .shot,html.ph .shot::after,html.ph h1,html.ph .win,html.ph .win>h2,html.ph .row::after,html.ph .row i,html.ph .bug>svg,html.ph .bug .l{animation:none!important}
+html.ph .win{clip-path:none;box-shadow:none;margin-bottom:16px}
+html.ph .bug{filter:none}
+html.ph main{padding:10px 10px calc(92px + env(safe-area-inset-bottom,0px));max-width:100%}
+html.ph header{min-height:56px;padding-right:62px;font-size:.75rem;line-height:1.45}
+html.ph #earth{width:46px;top:calc(env(safe-area-inset-top,0px) + 6px);right:6px;box-shadow:0 0 0 1px var(--p)}
+html.ph h1{font-size:clamp(1.65rem,8.5vw,2.3rem);line-height:1.2}
+html.ph .in{padding:12px}
+html.ph .win>h2{font-size:1rem;padding:8px 12px;flex-wrap:wrap}
+html.ph .win>h2 small{font-size:.7rem}
+html.ph .row{gap:8px;padding:10px 8px;min-height:48px}
+html.ph .row:hover,html.ph .row:active{transform:none}
+html.ph .row em{font-size:.7rem}
+html.ph .cams{gap:8px}
+html.ph .shot{width:min(200px,58vw)}
+html.ph #up,html.ph #mute{width:44px;height:44px}
+html.ph #toast{left:8px;right:64px;max-width:none;bottom:calc(10px + env(safe-area-inset-bottom,0px));font-size:.72rem}
+html.ph dialog{max-width:96vw;width:96vw}
+html.ph dialog img{width:100%;max-height:72vh}
