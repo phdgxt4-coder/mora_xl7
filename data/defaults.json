@@ -1,0 +1,83 @@
+{
+ "texts": {
+  "header": "root@my-world:~#",
+  "status": "SYSTEM ONLINE",
+  "name": "اسمك هنا",
+  "tag": "مش بستنى الفرصة، أنا اللي بصنعها",
+  "hello": "",
+  "t_identity": "الهوية",
+  "s_identity": "identity.sh",
+  "t_gallery": "معرض الصور",
+  "s_gallery": "/cameras",
+  "t_projects": "مشاريعي",
+  "s_projects": "/projects",
+  "t_contact": "تواصل معايا",
+  "s_contact": "/connect"
+ },
+ "photo": "",
+ "gallery": [
+  "",
+  "",
+  "",
+  "",
+  "",
+  ""
+ ],
+ "projects": [
+  [
+   "المشروع الأول",
+   "وصف قصير للمشروع",
+   "#"
+  ],
+  [
+   "المشروع التاني",
+   "وصف قصير للمشروع",
+   "#"
+  ],
+  [
+   "المشروع التالت",
+   "وصف قصير للمشروع",
+   "#"
+  ],
+  [
+   "المشروع الرابع",
+   "وصف قصير للمشروع",
+   "#"
+  ],
+  [
+   "المشروع الخامس",
+   "وصف قصير للمشروع",
+   "#"
+  ]
+ ],
+ "links": [
+  [
+   "✈️",
+   "تليجرام",
+   "https://t.me/"
+  ],
+  [
+   "🎵",
+   "تيك توك",
+   "https://tiktok.com/"
+  ],
+  [
+   "👥",
+   "فيسبوك",
+   "https://facebook.com/"
+  ],
+  [
+   "💬",
+   "واتساب",
+   "https://wa.me/"
+  ]
+ ],
+ "sections": {
+  "identity": true,
+  "gallery": true,
+  "projects": true,
+  "contact": true
+ },
+ "song": null,
+ "bugs": null
+}
