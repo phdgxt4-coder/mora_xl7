@@ -366,13 +366,14 @@ addEventListener("resize", () => {
       boost = 0;
     c.onclick = () => (boost = 14);
     (function draw() {
+      requestAnimationFrame(draw);
+      if (document.hidden) return;
+      draw.n = (draw.n | 0) + 1;
+      const skip = phone ? 3 : 1;
+      if (skip > 1 && draw.n % skip) return;
       if (!calm) {
-        requestAnimationFrame(draw);
-        if (document.hidden) return;
-        draw.n = (draw.n | 0) + 1;
-        if (phone && draw.n % 3) return;
-        spin += (phone ? 0.28 : 0.42) + boost;
-        boost *= 0.94;
+        spin += 0.6 * skip + boost;
+        boost *= 0.95;
       }
       const d = out.data;
       for (const [o, u, v, l, r] of px) {

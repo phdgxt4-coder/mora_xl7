@@ -137,11 +137,11 @@ header b {
   height: 3px;
   background: var(--g);
   box-shadow: 0 0 18px 4px var(--g);
-  animation: scan 3.4s ease-in-out infinite alternate;
+  animation: scan 2.6s ease-in-out infinite alternate;
 }
 @keyframes scan {
   to {
-    translate: 0 calc(var(--s) - 3px);
+    top: calc(100% - 3px);
   }
 }
 h1 {
