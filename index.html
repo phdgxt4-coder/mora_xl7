@@ -125,9 +125,9 @@ function sec(id,on){const el=$(id);if(el)el.style.display=on?"":"none"}
 let audioEl=null,songUrl="",muted=false;try{muted=localStorage.getItem("mora_mute")==="1"}catch(e){}
 function setupSong(song){const btn=$("mute");const url=song&&song.url?song.url:"";
  if(url===songUrl){if(btn)btn.classList.toggle("on",!!url);return}
- songUrl=url;if(audioEl){try{audioEl.pause()}catch(e){}audioEl=null}
- if(!url){if(btn)btn.classList.remove("on");return}
- audioEl=new Audio(url);audioEl.loop=true;audioEl.preload="auto";audioEl.muted=muted;
+ songUrl=url;const el=$("song");
+ if(!url){try{el.pause();el.removeAttribute("src")}catch(e){}audioEl=null;if(btn)btn.classList.remove("on");return}
+ audioEl=el;el.src=url;el.loop=true;el.preload="auto";el.muted=muted;
  if(btn){btn.classList.add("on");btn.textContent=muted?"🔇":"🔊";btn.onclick=()=>{muted=!muted;audioEl.muted=muted;btn.textContent=muted?"🔇":"🔊";try{localStorage.setItem("mora_mute",muted?"1":"0")}catch(e){};if(!muted)audioEl.play().catch(()=>{})}}
  const go=()=>{if(audioEl&&audioEl.paused&&!document.hidden)audioEl.play().catch(()=>{})};
  go();["pointerdown","touchstart","keydown","scroll"].forEach(ev=>addEventListener(ev,go,{passive:true}));
