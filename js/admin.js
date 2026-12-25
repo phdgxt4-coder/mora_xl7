@@ -282,6 +282,8 @@ function resetSheet(){
 function buildToolbar(){
  var t=document.createElement("div");t.id="mtb";
  var s=document.createElement("span");s.className="mst";s.id="mst";s.textContent="جاهز";t.appendChild(s);
+ var sv=document.createElement("button");sv.textContent="حفظ";sv.title="حفظ كل حاجة دلوقتي";sv.style.borderColor="#00ff6a";sv.style.color="#04010a";sv.style.background="#00ff6a";sv.style.fontWeight="700";
+ sv.onclick=function(){clearTimeout(tmr);save();toast("بيتحفظ...")};t.appendChild(sv);
  [["الأقسام",secSheet],["محذوفات",delSheet],["مخفيات",hidSheet],["أغنية",songSheet],["الفيروسات",bugSheet],["كلمة السر",passSheet],["رجّع الأصل",resetSheet]].forEach(function(x){
   var b=document.createElement("button");b.textContent=x[0];b.onclick=x[1];t.appendChild(b)});
  var o=document.createElement("button");o.textContent="خروج";o.onclick=function(){localStorage.removeItem("mora_auth");location.href=location.pathname};t.appendChild(o);

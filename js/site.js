@@ -71,14 +71,14 @@ addEventListener("pointerdown",e=>{if(calm||$("box").open)return;for(let i=0;i<1
  s.animate([{opacity:1},{transform:`translate(${Math.cos(a)*70}px,${Math.sin(a)*70}px)`,opacity:0}],600).onfinish=()=>s.remove()}});
 const g=$("rain").getContext("2d");let drops,H,last=0;
 const size=()=>{$("rain").width=innerWidth;H=$("rain").height=innerHeight;drops=Array.from({length:Math.ceil(innerWidth/18)},()=>Math.random()*H)};size();addEventListener("resize",size);
-(function fall(t=0){requestAnimationFrame(fall);if(document.hidden||calm||t-last<33)return;last=t;g.fillStyle="#04010a2e";g.fillRect(0,0,innerWidth,H);g.font="15px monospace";
+(function fall(t=0){requestAnimationFrame(fall);if(document.hidden||calm||t-last<60)return;last=t;g.fillStyle="#04010a2e";g.fillRect(0,0,innerWidth,H);g.font="15px monospace";
  drops.forEach((y,i)=>{g.fillStyle=C[i%3];g.fillText(["0","1","{","}",":","#","if","in",">","_"][Math.random()*10|0],i*18,y);drops[i]=y>H&&Math.random()>.96?0:y+18})})();
-(()=>{const c=$("earth"),x2=c.getContext("2d"),N=128,W=512,H=256,img=new Image();
+(()=>{const c=$("earth"),x2=c.getContext("2d"),N=220,W=512,H=256,img=new Image();
 img.onload=()=>{const t=document.createElement("canvas");t.width=W;t.height=H;const q=t.getContext("2d");q.drawImage(img,0,0);const src=q.getImageData(0,0,W,H).data,out=x2.createImageData(N,N),px=[];
 for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=(i+.5)/N*2-1,y=1-(j+.5)/N*2,r=x*x+y*y;if(r>1)continue;const z=Math.sqrt(1-r),y2=y*.93+z*.37,z2=z*.93-y*.37;
  px.push([(j*N+i)*4,(Math.atan2(x,z2)/6.2832+.5)*W,Math.min(H-1,(.5-Math.asin(y2)/3.1416)*H|0),.25+.95*Math.max(0,-.45*x+.4*y+.8*z),Math.pow(1-z,3)])}
-let spin=290,boost=0,lt=0;c.onclick=()=>boost=14;
-(function draw(t){requestAnimationFrame(draw);if(document.hidden)return;if(t-lt<50)return;lt=t;if(!calm){spin+=.6+boost;boost*=.95}const d=out.data;for(const [o,u,v,l,r] of px){const k=(v*W+((u+spin)%W|0))*4;d[o]=src[k]*l+150*r;d[o+1]=src[k+1]*l+80*r;d[o+2]=src[k+2]*l+255*r;d[o+3]=255}x2.putImageData(out,0,0)})()};
+let spin=290,boost=0;c.onclick=()=>boost=14;
+(function draw(){requestAnimationFrame(draw);if(document.hidden)return;if(!calm){spin+=.6+boost;boost*=.95}const d=out.data;for(const [o,u,v,l,r] of px){const k=(v*W+((u+spin)%W|0))*4;d[o]=src[k]*l+150*r;d[o+1]=src[k+1]*l+80*r;d[o+2]=src[k+2]*l+255*r;d[o+3]=255}x2.putImageData(out,0,0);requestAnimationFrame(draw)})()};
 img.src="assets/earth.jpg"})();
 
 ;
