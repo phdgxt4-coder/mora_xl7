@@ -494,7 +494,12 @@
       adminRefresh();
     });
     sectionTools($("sec-contact"), "contact", "رابط جديد", function () {
-      ME.links.push(["🔗", "رابط جديد", ""]);
+      ME.links.push(["🔗", "", ""]);
+      var ni = ME.links.length - 1;
+      reRender();
+      adminRefresh();
+      linkSheet(ni);
+      return;
       reRender();
       adminRefresh();
     });
@@ -644,25 +649,38 @@
   }
   function linkSheet(i) {
     var l = ME.links[i] || ["🔗", "", ""];
-    sheet("الرابط", function (b) {
+    sheet("تواصل معايا", function (b) {
       b.innerHTML =
-        '<div class="mhint">الاسم تقدر تعدله على الصفحة. الأيقونة واللينك هنا. لو اللينك فاضي الرابط مش بيظهر خالص.</div>';
+        '<div class="mhint">الاسم فوق واللينك تحته. لو اللينك فاضي الرابط مش بيظهر خالص.</div>';
+      var nm = document.createElement("input");
+      nm.value = l[1] || "";
+      nm.placeholder = "الاسم";
+      b.appendChild(nm);
+      var u = document.createElement("input");
+      u.value = l[2] || "";
+      u.placeholder = "https://...";
+      u.setAttribute("inputmode", "url");
+      b.appendChild(u);
       var a = document.createElement("input");
       a.value = l[0] || "";
       a.placeholder = "الأيقونة (إيموجي)";
       b.appendChild(a);
-      var u = document.createElement("input");
-      u.value = l[2] || "";
-      u.placeholder = "https://...";
-      b.appendChild(u);
       var s = document.createElement("div");
       s.className = "r2";
       s.appendChild(
         btn("حفظ", null, function () {
-          l[0] = a.value.trim();
-          l[2] = u.value.trim();
+          var raw = u.value.trim();
+          var safe = window.__moraSafeUrl ? window.__moraSafeUrl(raw) : raw;
+          if (raw && !safe) {
+            toast("اللينك لازم يبدأ بـ http أو https", 1);
+            return;
+          }
+          l[1] = nm.value.trim();
+          l[0] = a.value.trim() || "🔗";
+          l[2] = safe;
           save();
           reRender();
+          adminRefresh();
           closeSheet();
         }),
       );

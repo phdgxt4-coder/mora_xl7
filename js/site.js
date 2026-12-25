@@ -63,6 +63,15 @@ $("box").addEventListener("close", () => {
   document.documentElement.style.overflow = "";
   document.body.style.overflow = "";
 });
+function safeUrl(v) {
+  v = String(v == null ? "" : v).trim();
+  if (!v || v === "#") return "";
+  if (/^https?:\/\//i.test(v)) return v;
+  if (/^\/\//.test(v)) return "https:" + v;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(v)) return "";
+  return "https://" + v.replace(/^\/+/, "");
+}
+window.__moraSafeUrl = safeUrl;
 function row(to, i, icon, title, sub, url, hint, idx) {
   const a = document.createElement("a");
   a.className = "row";
@@ -228,10 +237,10 @@ function renderAll() {
   const lk = $("links");
   lk.textContent = "";
   const lks = (ME.links || [])
-    .map((l, i) => ({ l, i }))
-    .filter((o) => o.l && o.l[2] && String(o.l[2]).trim());
+    .map((l, i) => ({ l, i, u: safeUrl(l && l[2]) }))
+    .filter((o) => o.u);
   lks.forEach((o, k) =>
-    row("links", k, o.l[0] || "🔗", o.l[1] || "", "", String(o.l[2]).trim(), "CONNECT", o.i),
+    row("links", k, o.l[0] || "🔗", o.l[1] || "", "", o.u, "CONNECT", o.i),
   );
   sec("sec-identity", S.identity !== false);
   sec("sec-gallery", S.gallery !== false && gal.length > 0);
