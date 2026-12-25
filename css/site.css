@@ -69,7 +69,7 @@ body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:6;back
 @keyframes slide{to{background-position:200% 0}}
 .row{position:relative;overflow:hidden}
 .row::after{content:"";position:absolute;top:0;bottom:0;width:40px;left:-60px;background:linear-gradient(90deg,transparent,#00ff6a66,transparent);transform:skewX(-20deg);animation:shine 4.8s infinite}
-@keyframes shine{60%,100%{left:120%}}
+@keyframes shine{60%,100%{translate:110vw 0}}
 .row i{animation:hover 2s ease-in-out infinite}
 .win{animation:glow 4.5s ease-in-out infinite alternate;contain:layout style}
 @keyframes glow{to{border-color:var(--p)}}
@@ -80,13 +80,11 @@ html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{touch-action:manipulation}
 img,video{max-width:100%;height:auto}
 html.ph body::after{display:none}
-html.ph #rain{display:none}
-html.ph .shot,html.ph .shot::after,html.ph h1,html.ph .win,html.ph .win>h2,html.ph .row::after,html.ph .row i,html.ph .bug>svg,html.ph .bug .l{animation:none!important}
-html.ph .win{clip-path:none;box-shadow:none;margin-bottom:16px}
-html.ph .bug{filter:none}
+html.ph .win{animation:none;box-shadow:4px 4px 0 #a63dff33;margin-bottom:18px}
+html.ph .bug{filter:drop-shadow(0 0 3px var(--c))}
 html.ph main{padding:10px 10px calc(92px + env(safe-area-inset-bottom,0px));max-width:100%}
-html.ph header{min-height:56px;padding-right:62px;font-size:.75rem;line-height:1.45}
-html.ph #earth{width:46px;top:calc(env(safe-area-inset-top,0px) + 6px);right:6px;box-shadow:0 0 0 1px var(--p)}
+html.ph header{min-height:56px;padding-right:70px;font-size:.75rem;line-height:1.45}
+html.ph #earth{width:54px;top:calc(env(safe-area-inset-top,0px) + 6px);right:6px;box-shadow:0 0 0 1px var(--p)}
 html.ph h1{font-size:clamp(1.65rem,8.5vw,2.3rem);line-height:1.2}
 html.ph .in{padding:12px}
 html.ph .win>h2{font-size:1rem;padding:8px 12px;flex-wrap:wrap}
