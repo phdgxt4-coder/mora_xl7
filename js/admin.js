@@ -53,7 +53,7 @@
     ".merr{color:#ff1f4b;font-size:12px;min-height:16px}" +
     "@media(max-width:600px){#mtb{flex-wrap:wrap;justify-content:center;width:calc(100vw - 12px);overflow:visible}#mtb .mst{width:100%;text-align:center;white-space:normal;line-height:1.5}}" +
     ".win>h2{padding-left:68px!important}" +
-    "body.madmin main{padding-bottom:220px!important}body.madmin #up{bottom:calc(150px + env(safe-area-inset-bottom,0px))}body.madmin #mute{bottom:calc(208px + env(safe-area-inset-bottom,0px))}body.madmin #toast{display:none}";
+    "body.madmin main{padding-bottom:220px!important}body.madmin #up{bottom:calc(150px + env(safe-area-inset-bottom,0px))}body.madmin #toast{display:none}";
   var st = document.createElement("style");
   st.textContent = CSS;
   document.head.appendChild(st);

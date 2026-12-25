@@ -135,57 +135,62 @@ function sec(id, on) {
 }
 let audioEl = null,
   songUrl = "",
-  muted = false;
-try {
-  muted = localStorage.getItem("mora_mute") === "1";
-} catch (e) {}
+  gestured = false;
+function ensureAudio() {
+  if (audioEl && document.body.contains(audioEl)) return audioEl;
+  audioEl = document.createElement("audio");
+  audioEl.id = "song";
+  audioEl.loop = true;
+  audioEl.preload = "auto";
+  audioEl.setAttribute("playsinline", "");
+  audioEl.addEventListener("ended", tryPlay);
+  audioEl.addEventListener("pause", function () {
+    if (!document.hidden && songUrl && gestured) setTimeout(tryPlay, 400);
+  });
+  document.body.appendChild(audioEl);
+  return audioEl;
+}
 function setupSong(song) {
-  const btn = $("mute");
-  const url = song && song.url ? song.url : "";
-  if (url === songUrl) {
-    if (btn) btn.classList.toggle("on", !!url);
-    return;
-  }
+  const url = song && song.url ? String(song.url) : "";
+  if (url === songUrl) return;
   songUrl = url;
-  const el = $("song");
   if (!url) {
-    try {
-      el.pause();
-      el.removeAttribute("src");
-    } catch (e) {}
-    audioEl = null;
-    if (btn) btn.classList.remove("on");
+    if (audioEl) {
+      try {
+        audioEl.pause();
+        audioEl.removeAttribute("src");
+        audioEl.load();
+      } catch (e) {}
+      audioEl.remove();
+      audioEl = null;
+    }
     return;
   }
-  audioEl = el;
+  const el = ensureAudio();
   el.src = url;
   el.loop = true;
-  el.preload = "auto";
-  el.muted = muted;
-  if (btn) {
-    btn.classList.add("on");
-    btn.textContent = muted ? "🔇" : "🔊";
-    btn.onclick = () => {
-      muted = !muted;
-      audioEl.muted = muted;
-      btn.textContent = muted ? "🔇" : "🔊";
-      try {
-        localStorage.setItem("mora_mute", muted ? "1" : "0");
-      } catch (e) {}
-      if (!muted) audioEl.play().catch(() => {});
-    };
-  }
-  playSong();
+  el.muted = false;
+  tryPlay();
 }
-function playSong() {
-  if (audioEl && audioEl.paused && !document.hidden) audioEl.play().catch(() => {});
+function tryPlay() {
+  if (!audioEl || !songUrl || document.hidden) return;
+  try {
+    const pr = audioEl.play();
+    if (pr && pr.catch) pr.catch(function () {});
+  } catch (e) {}
 }
-["pointerdown", "touchstart", "keydown", "scroll"].forEach((ev) =>
-  addEventListener(ev, playSong, { passive: true }),
-);
-document.addEventListener("visibilitychange", () => {
-  if (!document.hidden) playSong();
-  else if (audioEl) audioEl.pause();
+function firstGesture() {
+  gestured = true;
+  tryPlay();
+  ["pointerdown", "touchstart", "keydown"].forEach(function (ev) {
+    removeEventListener(ev, firstGesture);
+  });
+}
+["pointerdown", "touchstart", "keydown"].forEach(function (ev) {
+  addEventListener(ev, firstGesture, { passive: true });
+});
+document.addEventListener("visibilitychange", function () {
+  if (!document.hidden) tryPlay();
 });
 function renderAll() {
   const T = ME.texts || {},
