@@ -14,11 +14,11 @@ header b{color:var(--r);animation:blink 1s steps(2) infinite}
 .win>h2 small{font:.8rem "Share Tech Mono",monospace;color:var(--g);direction:ltr;align-self:center}
 .in{padding:18px}
 .id{text-align:center}
-.shot{width:min(230px,64vw);aspect-ratio:1;margin:0 auto 14px;position:relative;padding:10px;background:linear-gradient(var(--g),var(--g)) 0 0,linear-gradient(var(--r),var(--r)) 100% 0,linear-gradient(var(--r),var(--r)) 0 100%,linear-gradient(var(--g),var(--g)) 100% 100%;background-size:34px 34px;background-repeat:no-repeat}
+.shot{--s:min(230px,64vw);width:var(--s);aspect-ratio:1;margin:0 auto 14px;position:relative;padding:10px;background:linear-gradient(var(--g),var(--g)) 0 0,linear-gradient(var(--r),var(--r)) 100% 0,linear-gradient(var(--r),var(--r)) 0 100%,linear-gradient(var(--g),var(--g)) 100% 100%;background-size:34px 34px;background-repeat:no-repeat}
 .shot>span{position:absolute;inset:4px;background:var(--bg);z-index:0}
 .shot img{position:relative;width:100%;height:100%;object-fit:cover;filter:contrast(1.1)}
 .shot::after{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--g);box-shadow:0 0 18px 4px var(--g);animation:scan 3.4s ease-in-out infinite alternate}
-@keyframes scan{to{top:calc(100% - 3px)}}
+@keyframes scan{to{translate:0 calc(var(--s) - 3px)}}
 h1{font-size:clamp(2.2rem,11vw,4rem);line-height:1.5;animation:gl 3.2s steps(1) infinite}
 @keyframes gl{0%,86%,100%{text-shadow:2px 0 var(--r),-2px 0 var(--p);translate:0}88%{text-shadow:-8px 0 var(--r),8px 0 var(--g);translate:5px}93%{text-shadow:8px 0 var(--p),-8px 0 var(--g);translate:-5px}}
 #term{color:var(--g);min-height:9em;white-space:pre-wrap;margin-top:14px;border-top:1px dashed var(--p);padding-top:10px}
@@ -81,7 +81,7 @@ body{touch-action:manipulation}
 img,video{max-width:100%;height:auto}
 html.ph body::after{display:none}
 html.ph .win{animation:none;box-shadow:4px 4px 0 #a63dff33;margin-bottom:18px}
-html.ph .bug{filter:drop-shadow(0 0 3px var(--c))}
+html.ph .bug{filter:none}
 html.ph main{padding:10px 10px calc(92px + env(safe-area-inset-bottom,0px));max-width:100%}
 html.ph header{min-height:56px;padding-right:70px;font-size:.75rem;line-height:1.45}
 html.ph #earth{width:54px;top:calc(env(safe-area-inset-top,0px) + 6px);right:6px;box-shadow:0 0 0 1px var(--p)}
@@ -93,7 +93,8 @@ html.ph .row{gap:8px;padding:10px 8px;min-height:48px}
 html.ph .row:hover,html.ph .row:active{transform:none}
 html.ph .row em{font-size:.7rem}
 html.ph .cams{gap:8px}
-html.ph .shot{width:min(200px,58vw)}
+html.ph .shot{--s:min(200px,58vw)}
+html.ph .win>h2{animation:none}
 html.ph #up,html.ph #mute{width:44px;height:44px}
 html.ph #toast{left:8px;right:64px;max-width:none;bottom:calc(10px + env(safe-area-inset-bottom,0px));font-size:.72rem}
 html.ph dialog{max-width:96vw;width:96vw}

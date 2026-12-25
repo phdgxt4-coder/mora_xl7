@@ -31,10 +31,11 @@ function setupSong(song){const btn=$("mute");const url=song&&song.url?song.url:"
  if(!url){try{el.pause();el.removeAttribute("src")}catch(e){}audioEl=null;if(btn)btn.classList.remove("on");return}
  audioEl=el;el.src=url;el.loop=true;el.preload="auto";el.muted=muted;
  if(btn){btn.classList.add("on");btn.textContent=muted?"🔇":"🔊";btn.onclick=()=>{muted=!muted;audioEl.muted=muted;btn.textContent=muted?"🔇":"🔊";try{localStorage.setItem("mora_mute",muted?"1":"0")}catch(e){};if(!muted)audioEl.play().catch(()=>{})}}
- const go=()=>{if(audioEl&&audioEl.paused&&!document.hidden)audioEl.play().catch(()=>{})};
- go();["pointerdown","touchstart","keydown","scroll"].forEach(ev=>addEventListener(ev,go,{passive:true}));
- document.addEventListener("visibilitychange",()=>{if(document.hidden){try{audioEl&&audioEl.pause()}catch(e){}}else go()});
+ playSong();
 }
+function playSong(){if(audioEl&&audioEl.paused&&!document.hidden)audioEl.play().catch(()=>{})}
+["pointerdown","touchstart","keydown","scroll"].forEach(ev=>addEventListener(ev,playSong,{passive:true}));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)playSong();else if(audioEl)audioEl.pause()});
 function renderAll(){
  const T=ME.texts||{},S=ME.sections||{};
  $("hdr").textContent=T.header||"";$("st").textContent=T.status||"";
@@ -59,11 +60,11 @@ function renderAll(){
  try{window.__moraBind&&window.__moraBind()}catch(e){}
  try{window.__moraBugsSync&&window.__moraBugsSync()}catch(e){}
 }
-try{const c=localStorage.getItem(CACHE);if(c)ME=norm(JSON.parse(c))}catch(e){}
-renderAll();
 let lastJson="";
+try{const c=localStorage.getItem(CACHE);if(c){ME=norm(JSON.parse(c));lastJson=c}}catch(e){}
+renderAll();
 function pull(){return fetch(SB+"/rest/v1/mora_content?id=eq.1&select=data",{headers:{apikey:SKEY,Authorization:"Bearer "+SKEY,Accept:"application/json"},cache:"no-store"})
- .then(r=>r.ok?r.json():null).then(a=>{const d=a&&a[0]&&a[0].data;if(!d)return;const jj=JSON.stringify(d);if(jj===lastJson)return;lastJson=jj;ME=norm(d);try{localStorage.setItem(CACHE,JSON.stringify(d))}catch(e){}renderAll()}).catch(()=>{})}
+ .then(r=>r.ok?r.json():null).then(a=>{const d=a&&a[0]&&a[0].data;if(!d||window.__moraNoPoll)return;const jj=JSON.stringify(d);if(jj===lastJson)return;lastJson=jj;ME=norm(d);try{localStorage.setItem(CACHE,JSON.stringify(d))}catch(e){}renderAll()}).catch(()=>{})}
 pull();setInterval(()=>{if(!document.hidden&&!window.__moraNoPoll)pull()},30000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!window.__moraNoPoll)pull()});
 setInterval(()=>$("clock").textContent=new Date().toLocaleTimeString("en-GB"),1000);
@@ -71,15 +72,15 @@ addEventListener("pointerdown",e=>{if(calm||$("box").open)return;for(let i=0;i<6
  s.animate([{opacity:1},{transform:`translate(${Math.cos(a)*70}px,${Math.sin(a)*70}px)`,opacity:0}],600).onfinish=()=>s.remove()}});
 const g=$("rain").getContext("2d",{alpha:true});let drops,H,last=0,gap=phone?28:18;
 const size=()=>{$("rain").width=innerWidth;H=$("rain").height=innerHeight;drops=Array.from({length:Math.ceil(innerWidth/gap)},()=>Math.random()*H)};size();
-let rsz;addEventListener("resize",()=>{clearTimeout(rsz);rsz=setTimeout(size,200)});
+let rsz;addEventListener("resize",()=>{clearTimeout(rsz);rsz=setTimeout(()=>{if(innerWidth!==$("rain").width||innerHeight>H)size()},200)});
 (function fall(t=0){requestAnimationFrame(fall);if(document.hidden||calm||t-last<(phone?130:90))return;last=t;g.fillStyle="#04010a33";g.fillRect(0,0,innerWidth,H);g.font="14px monospace";
  drops.forEach((y,i)=>{g.fillStyle=C[i%3];g.fillText("01{}#>"[(Math.random()*6)|0],i*gap,y);drops[i]=y>H&&Math.random()>.97?0:y+gap})})();
-(()=>{const c=$("earth"),x2=c.getContext("2d"),N=phone?120:160,W=512,H=256,img=new Image();
+(()=>{const c=$("earth"),x2=c.getContext("2d"),N=phone?120:160,W=512,H=256,img=new Image();c.width=c.height=N;
 img.onload=()=>{const t=document.createElement("canvas");t.width=W;t.height=H;const q=t.getContext("2d");q.drawImage(img,0,0);const src=q.getImageData(0,0,W,H).data,out=x2.createImageData(N,N),px=[];
 for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=(i+.5)/N*2-1,y=1-(j+.5)/N*2,r=x*x+y*y;if(r>1)continue;const z=Math.sqrt(1-r),y2=y*.93+z*.37,z2=z*.93-y*.37;
  px.push([(j*N+i)*4,(Math.atan2(x,z2)/6.2832+.5)*W,Math.min(H-1,(.5-Math.asin(y2)/3.1416)*H|0),.25+.95*Math.max(0,-.45*x+.4*y+.8*z),Math.pow(1-z,3)])}
 let spin=290,boost=0;c.onclick=()=>boost=14;
-(function draw(){requestAnimationFrame(draw);if(document.hidden)return;draw.n=(draw.n|0)+1;if(phone?(draw.n%3):0)return;if(!calm){spin+=(phone?.28:.42)+boost;boost*=.94}const d=out.data;for(const [o,u,v,l,r] of px){const k=(v*W+((u+spin)%W|0))*4;d[o]=src[k]*l+150*r;d[o+1]=src[k+1]*l+80*r;d[o+2]=src[k+2]*l+255*r;d[o+3]=255}x2.putImageData(out,0,0)})()};
+(function draw(){if(!calm){requestAnimationFrame(draw);if(document.hidden)return;draw.n=(draw.n|0)+1;if(phone&&draw.n%3)return;spin+=(phone?.28:.42)+boost;boost*=.94}const d=out.data;for(const [o,u,v,l,r] of px){const k=(v*W+((u+spin)%W|0))*4;d[o]=src[k]*l+150*r;d[o+1]=src[k+1]*l+80*r;d[o+2]=src[k+2]*l+255*r;d[o+3]=255}x2.putImageData(out,0,0)})()};
 img.src="assets/earth.jpg"})();
 
 ;
@@ -112,7 +113,7 @@ addEventListener("pointerdown",e=>{for(const b of bugs){const dx=b.x-e.clientX,d
 })();
 const io=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){e.target.animate([{opacity:0,transform:"translateX(80px) skewX(-12deg)"},{opacity:1,transform:"none"}],500);io.unobserve(e.target)}}));
 document.querySelectorAll(".win,.row,.cams button").forEach(e=>io.observe(e));
-const sc="01<>#$%&@";function scramble(el){if(el.busy)return;el.busy=true;const t=el.textContent;let k=0;const id=setInterval(()=>{k+=.6;el.textContent=[...t].map((c,i)=>i<k||c===" "?c:sc[Math.random()*sc.length|0]).join("");if(k>=t.length){clearInterval(id);el.textContent=t;el.busy=false}},50)}
+const sc="01<>#$%&@";function scramble(el){if(el.busy)return;el.busy=true;const t=el.textContent;let k=0,shown=t;const id=setInterval(()=>{if(el.textContent!==shown){clearInterval(id);el.busy=false;return}k+=.6;el.textContent=[...t].map((c,i)=>i<k||c===" "?c:sc[Math.random()*sc.length|0]).join("");shown=el.textContent;if(k>=t.length){clearInterval(id);el.textContent=t;el.busy=false}},50)}
 window.__moraBind=()=>{document.querySelectorAll(".win,.row,.cams button").forEach(e=>{if(!e.__ob){e.__ob=1;io.observe(e)}});document.querySelectorAll("h1,#tag,.row b").forEach(el=>{if(!el.__sb){el.__sb=1;el.addEventListener("pointerdown",()=>scramble(el))}})};window.__moraBind();
 setTimeout(()=>scramble(document.getElementById("name")),2600);
 })();

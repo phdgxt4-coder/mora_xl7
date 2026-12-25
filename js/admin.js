@@ -7,7 +7,7 @@ var KEY="sb_publishable_q_WmOkLkw02VO1jkmECnjA_uFIbsbD6";
 var EMAIL="mora-admin@mora-xl7.local";
 var $=function(id){return document.getElementById(id)};
 var AUTH=null,tmr=null,busy=false;
-if(typeof ME==="undefined"||!ME){var s2=document.createElement("script");s2.src="js/admin.js?v=3";document.body.appendChild(s2);return}
+if(typeof ME==="undefined"||!ME)return;
 window.__moraNoPoll=true;
 if(!ME.deleted)ME.deleted=[];
 
@@ -45,7 +45,10 @@ var CSS=''+
 '.mthumb{width:52px;height:52px;object-fit:cover;border:1px solid #a63dff66;flex:none}'+
 '#mlogin{position:fixed;inset:0;z-index:80;background:#04010af7;display:flex;align-items:center;justify-content:center;padding:16px}'+
 '#mlogin .mcard{max-width:360px}'+
-'.merr{color:#ff1f4b;font-size:12px;min-height:16px}';
+'.merr{color:#ff1f4b;font-size:12px;min-height:16px}'+
+'@media(max-width:600px){#mtb{flex-wrap:wrap;justify-content:center;width:calc(100vw - 12px);overflow:visible}#mtb .mst{width:100%;text-align:center;white-space:normal;line-height:1.5}}'+
+'.win>h2{padding-left:68px!important}'+
+'body.madmin main{padding-bottom:220px!important}body.madmin #up{bottom:calc(150px + env(safe-area-inset-bottom,0px))}body.madmin #mute{bottom:calc(208px + env(safe-area-inset-bottom,0px))}body.madmin #toast{display:none}';
 var st=document.createElement("style");st.textContent=CSS;document.head.appendChild(st);
 /* keep the site's own pointer effects from firing while editing, and stop row links navigating in admin mode */
 document.addEventListener("pointerdown",function(e){var t=e.target;if(t&&t.closest&&t.closest('[contenteditable="true"]')){e.stopPropagation()}},true);
@@ -256,11 +259,11 @@ function restore(i){
 
 function bugSheet(){
  sheet("الفيروسات",function(b){
-  b.innerHTML='<div class="mhint">الفيروسات اللي بتلف على الشاشة. لو مرجّعتهاش للافتراضي، العدد الافتراضي 5 على الموبايل و8 على الكمبيوتر.</div>';
+  b.innerHTML='<div class="mhint">الفيروسات اللي بتلف على الشاشة. لو مرجّعتهاش للافتراضي، العدد الافتراضي 4 على الموبايل و5 على الكمبيوتر.</div>';
   if(!Array.isArray(ME.bugs)){
    var r0=document.createElement("div");r0.className="r2";var g0=document.createElement("div");g0.className="grow";
-   g0.innerHTML='<b>الافتراضي</b><div class="mhint">'+(innerWidth<600?5:8)+' فيروس</div>';r0.appendChild(g0);
-   r0.appendChild(btn("اختار العدد",null,function(){var n=innerWidth<600?5:8;ME.bugs=[];for(var i=0;i<n;i++)ME.bugs.push({c:["#ff1f4b","#a63dff","#00ff6a"][i%3],w:30+i%4*11});save();reRender();bugSheet()}));
+   g0.innerHTML='<b>الافتراضي</b><div class="mhint">'+(phone?4:5)+' فيروس</div>';r0.appendChild(g0);
+   r0.appendChild(btn("اختار العدد",null,function(){var n=phone?4:5;ME.bugs=[];for(var i=0;i<n;i++)ME.bugs.push({c:["#ff1f4b","#a63dff","#00ff6a"][i%3],w:30+i%4*11});save();reRender();bugSheet()}));
    b.appendChild(r0);
   }else{
    ME.bugs.forEach(function(it,i){
@@ -302,7 +305,12 @@ function showLogin(){
   login(pw).then(function(){d.remove();start()}).catch(function(e){$("ml-err").textContent=e.message;$("ml-btn").textContent="دخول"})};
  $("ml-btn").onclick=go;$("ml-pass").addEventListener("keydown",function(e){if(e.key==="Enter")go()});
 }
-function start(){buildToolbar();adminRefresh();toast("وضع التعديل شغال — دوس على أي كلام وعدّله")}
+function start(){
+ afetch(SB+"/rest/v1/mora_content?id=eq.1&select=data",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json()}).then(function(a){
+  if(!a||!a[0])throw new Error("empty");
+  if(a[0].data)ME=norm(a[0].data);if(!ME.deleted)ME.deleted=[];
+  document.body.classList.add("madmin");buildToolbar();renderAll();adminRefresh();toast("وضع التعديل شغال — دوس على أي كلام وعدّله")})
+ .catch(function(){if(window.confirm("مقدرتش أجيب آخر محتوى من السيرفر. تحاول تاني؟"))start()})}
 (function boot(){
  try{AUTH=JSON.parse(localStorage.getItem("mora_auth")||"null")}catch(e){AUTH=null}
  if(AUTH&&AUTH.refresh_token){
