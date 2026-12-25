@@ -140,7 +140,7 @@ function renderAll(){
  head("sec-projects",T.t_projects,T.s_projects);head("sec-contact",T.t_contact,T.s_contact);
  const h=new Date().getHours();
  $("hello").textContent=T.hello||((h<12?"صباح الفل":"مساء الفل")+"، نوّرت عالمي 👋");
- $("name").textContent=ME.name||"";$("tag").textContent=ME.tag||"";
+ $("name").textContent=T.name||"";$("tag").textContent=T.tag||"";
  $("me").src=ME.photo||art(0,"PHOTO");$("me").onclick=()=>zoom($("me").src);
  const g=$("cams");g.textContent="";const gal=ME.gallery||[];
  gal.forEach((src,i)=>{const b=document.createElement("button"),im=new Image(),s=document.createElement("span");
