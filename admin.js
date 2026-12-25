@@ -124,7 +124,7 @@ function adminRefresh(){
  sectionTools($("sec-projects"),"projects","مشروع جديد",function(){ME.projects.push(["مشروع جديد","وصف قصير","#"]);reRender();adminRefresh()});
  sectionTools($("sec-contact"),"contact","رابط جديد",function(){ME.links.push(["🔗","رابط جديد",""]);reRender();adminRefresh()});
  sectionTools($("sec-identity"),"identity",null,null);
- document.querySelectorAll("#cams button").forEach(function(b){imgTools(b,parseInt(b.dataset.i||"0",10))});
+ document.querySelectorAll("#cams>button").forEach(function(b){imgTools(b,parseInt(b.dataset.i||"0",10))});
  document.querySelectorAll("#works .row").forEach(function(r){rowTools(r,"project",parseInt(r.dataset.i||"0",10),projectSheet)});
  document.querySelectorAll("#links .row").forEach(function(r){rowTools(r,"link",parseInt(r.dataset.i||"0",10),linkSheet)});
  var shot=document.querySelector(".shot");
