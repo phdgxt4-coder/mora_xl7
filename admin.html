@@ -223,7 +223,7 @@ async function upload(file,folder){
   if(!r.ok){const t=await r.text();throw new Error(t.slice(0,160))}
   return SB+"/storage/v1/object/public/mora/"+path;
 }
-function del(kind,label,data){C.deleted.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind,label:label||KIND[kind]||"",at:new Date().toISOString(),data})}
+function del(kind,label,data){C.deleted.unshift({id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind,label:label||KIND[kind]||"",at:new Date().toISOString(),data});try{drawDeleted()}catch(e){}}
 
 /* ---------- render ---------- */
 function drawTexts(){const T=C.texts;
