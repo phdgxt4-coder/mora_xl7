@@ -7,6 +7,7 @@ var KEY="sb_publishable_q_WmOkLkw02VO1jkmECnjA_uFIbsbD6";
 var EMAIL="mora-admin@mora-xl7.local";
 var $=function(id){return document.getElementById(id)};
 var AUTH=null,tmr=null,busy=false;
+if(typeof ME==="undefined"||!ME){var s2=document.createElement("script");s2.src="js/admin.js?v=3";document.body.appendChild(s2);return}
 window.__moraNoPoll=true;
 if(!ME.deleted)ME.deleted=[];
 
@@ -268,7 +269,11 @@ function showLogin(){
 function start(){buildToolbar();adminRefresh();toast("وضع التعديل شغال — دوس على أي كلام وعدّله")}
 (function boot(){
  try{AUTH=JSON.parse(localStorage.getItem("mora_auth")||"null")}catch(e){AUTH=null}
- if(AUTH&&AUTH.refresh_token){refresh().then(start).catch(function(){AUTH=null;showLogin()})}
- else showLogin();
+ if(AUTH&&AUTH.refresh_token){
+  var done=false;
+  var fallback=setTimeout(function(){if(done)return;done=true;AUTH=null;try{localStorage.removeItem("mora_auth")}catch(e){}showLogin()},7000);
+  refresh().then(function(){if(done)return;done=true;clearTimeout(fallback);start()})
+   .catch(function(){if(done)return;done=true;clearTimeout(fallback);AUTH=null;try{localStorage.removeItem("mora_auth")}catch(e){}showLogin()});
+ }else showLogin();
 })();
 })();
