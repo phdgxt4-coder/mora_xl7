@@ -69,10 +69,11 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!window._
 setInterval(()=>$("clock").textContent=new Date().toLocaleTimeString("en-GB"),1000);
 addEventListener("pointerdown",e=>{if(calm||$("box").open)return;for(let i=0;i<10;i++){const s=document.createElement("i");s.className="hit";s.textContent="01"[i%2];s.style.cssText=`left:${e.clientX}px;top:${e.clientY}px;color:${C[i%3]}`;document.body.append(s);const a=i*.628;
  s.animate([{opacity:1},{transform:`translate(${Math.cos(a)*70}px,${Math.sin(a)*70}px)`,opacity:0}],600).onfinish=()=>s.remove()}});
+const TICK=(function(){var q=[],i;function loop(t){requestAnimationFrame(loop);if(document.hidden)return;for(i=0;i<q.length;i++)q[i](t)}requestAnimationFrame(loop);return function(f){q.push(f);return f}})();
 const g=$("rain").getContext("2d");let drops,H,last=0;
 const size=()=>{$("rain").width=innerWidth;H=$("rain").height=innerHeight;drops=Array.from({length:Math.ceil(innerWidth/18)},()=>Math.random()*H)};size();addEventListener("resize",size);
-(function fall(t=0){requestAnimationFrame(fall);if(document.hidden||calm||t-last<60)return;last=t;g.fillStyle="#04010a2e";g.fillRect(0,0,innerWidth,H);g.font="15px monospace";
- drops.forEach((y,i)=>{g.fillStyle=C[i%3];g.fillText(["0","1","{","}",":","#","if","in",">","_"][Math.random()*10|0],i*18,y);drops[i]=y>H&&Math.random()>.96?0:y+18})})();
+TICK(function fall(t=0){if(document.hidden||calm||t-last<60)return;last=t;g.fillStyle="#04010a2e";g.fillRect(0,0,innerWidth,H);g.font="15px monospace";
+ drops.forEach((y,i)=>{g.fillStyle=C[i%3];g.fillText(["0","1","{","}",":","#","if","in",">","_"][Math.random()*10|0],i*18,y);drops[i]=y>H&&Math.random()>.96?0:y+18})});
 (()=>{const c=$("earth"),x2=c.getContext("2d"),N=220,W=512,H=256,img=new Image();
 img.onload=()=>{const t=document.createElement("canvas");t.width=W;t.height=H;const q=t.getContext("2d");q.drawImage(img,0,0);const src=q.getImageData(0,0,W,H).data,out=x2.createImageData(N,N),px=[];
 for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=(i+.5)/N*2-1,y=1-(j+.5)/N*2,r=x*x+y*y;if(r>1)continue;const z=Math.sqrt(1-r),y2=y*.93+z*.37,z2=z*.93-y*.37;
@@ -101,14 +102,14 @@ function spawnBugs(){const spec=bugSpec(),sig=JSON.stringify(spec);if(sig===bugS
  bugs.forEach(aim)}
 window.__moraBugsSync=spawnBugs;spawnBugs();
 addEventListener("pointerdown",e=>{for(const b of bugs){const dx=b.x-e.clientX,dy=b.y-e.clientY;if(Math.hypot(dx,dy)<170){b.a=Math.atan2(dy,dx);b.run=60;b.pause=0;b.tx=b.x+dx*4;b.ty=b.y+dy*4;b.t=60}}});
-(function walk(){const W=innerWidth,H=innerHeight;for(const b of bugs){
+let wl=0;TICK(function walk(t){if(document.hidden||t-wl<32)return;wl=t;const W=innerWidth,H=innerHeight;for(const b of bugs){
  if(--b.t<0||Math.hypot(b.tx-b.x,b.ty-b.y)<30){aim(b);if(Math.random()<.3)b.pause=30+Math.random()*60}
  if(b.pause>0)b.pause--;else{
   let d=Math.atan2(b.ty-b.y,b.tx-b.x)-b.a;d=Math.atan2(Math.sin(d),Math.cos(d));b.a+=d*.07+(Math.random()-.5)*.35;
   const v=b.run>0?(b.run--,6):b.v;b.x=Math.max(-10,Math.min(W-b.w+10,b.x+Math.cos(b.a)*v));b.y=Math.max(-10,Math.min(H-b.w+10,b.y+Math.sin(b.a)*v))}
  b.el.style.transform=`translate(${b.x}px,${b.y}px) rotate(${b.a+1.5708}rad)`;
  const lst=b.pause>0?"paused":"running";if(b.ls!==lst){b.ls=lst;for(const l of b.legs)l.style.animationPlayState=lst}}
- requestAnimationFrame(walk)})();
+ });
 const io=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){e.target.animate([{opacity:0,transform:"translateX(80px) skewX(-12deg)"},{opacity:1,transform:"none"}],500);io.unobserve(e.target)}}));
 document.querySelectorAll(".win,.row,.cams button").forEach(e=>io.observe(e));
 const sc="01<>#$%&@";function scramble(el){if(el.busy)return;el.busy=true;const t=el.textContent;let k=0;const id=setInterval(()=>{k+=.6;el.textContent=[...t].map((c,i)=>i<k||c===" "?c:sc[Math.random()*sc.length|0]).join("");if(k>=t.length){clearInterval(id);el.textContent=t;el.busy=false}},50)}
