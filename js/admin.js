@@ -125,8 +125,12 @@ function adminRefresh(){
  sectionTools($("sec-contact"),"contact","رابط جديد",function(){ME.links.push(["🔗","رابط جديد",""]);reRender();adminRefresh()});
  sectionTools($("sec-identity"),"identity",null,null);
  document.querySelectorAll("#cams>button").forEach(function(b){imgTools(b,parseInt(b.dataset.i||"0",10))});
- document.querySelectorAll("#works .row").forEach(function(r){rowTools(r,"project",parseInt(r.dataset.i||"0",10),projectSheet)});
- document.querySelectorAll("#links .row").forEach(function(r){rowTools(r,"link",parseInt(r.dataset.i||"0",10),linkSheet)});
+ document.querySelectorAll("#works .row").forEach(function(r){var i=parseInt(r.dataset.i||"0",10);var p=ME.projects[i];
+  if(p){ed(r.querySelector("b"),function(){return p[0]||""},function(v){p[0]=v});ed(r.querySelector("small"),function(){return p[1]||""},function(v){p[1]=v})}
+  rowTools(r,"project",i,projectSheet)});
+ document.querySelectorAll("#links .row").forEach(function(r){var i=parseInt(r.dataset.i||"0",10);var l=ME.links[i];
+  if(l){ed(r.querySelector("b"),function(){return l[1]||""},function(v){l[1]=v})}
+  rowTools(r,"link",i,linkSheet)});
  var shot=document.querySelector(".shot");
  if(shot&&!shot.querySelector(".mimg")){var d=document.createElement("div");d.className="mimg";
   var r=document.createElement("button");r.textContent="✎";r.title="تغيير الصورة الشخصية";
