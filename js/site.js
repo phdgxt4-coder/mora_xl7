@@ -9,13 +9,15 @@ const SEED={texts:{header:"root@my-world:~#",status:"SYSTEM ONLINE",name:"اسم
 let ME=SEED;
 const $=id=>document.getElementById(id),C=["#00ff6a","#ff1f4b","#a63dff"],calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const art=(i,t)=>"data:image/svg+xml,"+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300"><rect width="400" height="300" fill="#10061f"/><path d="M0 250L400 100M0 100L400 260" stroke="${C[i%3]}" opacity=".5"/><text x="200" y="170" font-family="monospace" font-size="48" fill="${C[i%3]}" text-anchor="middle">${t}</text></svg>`);
-const zoom=s=>{$("box").firstChild.src=s;$("box").showModal()};$("box").onclick=()=>$("box").close();
+const zoom=s=>{const b=$("box");b.firstChild.src=s;b.firstChild.style.transform="";document.documentElement.style.overflow="hidden";document.body.style.overflow="hidden";b.showModal()};$("box").onclick=e=>{if(e.target===$("box"))$("box").close()};$("box").addEventListener("close",()=>{document.documentElement.style.overflow="";document.body.style.overflow=""});
 function row(to,i,icon,title,sub,url,hint,idx){const a=document.createElement("a");a.className="row";a.href=url;if(url!=="#"){a.target="_blank";a.rel="noopener"}a.dataset.i=(idx===undefined?i:idx);a.style.setProperty("--c",C[i%3]);
  a.innerHTML="<i></i><span><b></b><small></small></span><em></em>";const q=s=>a.querySelector(s);q("i").textContent=icon;q("b").textContent=title;q("small").textContent=sub;q("em").textContent=hint;$(to).append(a)}
+function gnorm(g){if(g&&typeof g==="object")return {u:g.u||"",z:(typeof g.z==="number"&&g.z>0?g.z:1),x:(typeof g.x==="number"?g.x:50),y:(typeof g.y==="number"?g.y:50)};return {u:(typeof g==="string"?g:"")||"",z:1,x:50,y:50}}
 function norm(d){const m=JSON.parse(JSON.stringify(SEED));if(!d||typeof d!=="object")return m;
  for(const k of ["texts","sections"]){if(d[k]&&typeof d[k]==="object")Object.assign(m[k],d[k])}
  for(const k of ["photo","gallery","projects","links"]){if(Array.isArray(d[k])||typeof d[k]==="string"){if(k==="photo"?typeof d[k]==="string":Array.isArray(d[k]))m[k]=d[k]}}
  if(Array.isArray(d.deleted))m.deleted=d.deleted;
+ if(Array.isArray(d.gallery))m.gallery=d.gallery.map(gnorm);
  if(Array.isArray(d.bugs))m.bugs=d.bugs;else if(d.bugs===null)m.bugs=null;
  m.song=(d.song&&d.song.url)?{url:d.song.url,title:d.song.title||""}:null;return m}
 function head(id,t,sub){const el=$(id);if(!el)return;const h=el.querySelector("h2");if(!h)return;const sm=h.querySelector("small");
@@ -42,9 +44,9 @@ function renderAll(){
  $("hello").textContent=T.hello||((h<12?"صباح الفل":"مساء الفل")+"، نوّرت عالمي 👋");
  $("name").textContent=T.name||"";$("tag").textContent=T.tag||"";
  $("me").src=ME.photo||art(0,"PHOTO");$("me").onclick=()=>zoom($("me").src);
- const g=$("cams");g.textContent="";const gal=ME.gallery||[];
+ const g=$("cams");g.textContent="";const gal=(ME.gallery||[]).map(gnorm);
  gal.forEach((src,i)=>{const b=document.createElement("button"),im=new Image(),s=document.createElement("span");im.loading="lazy";im.decoding="async";
-  im.src=src||art(i,"IMG_0"+(i+1));im.alt="صورة "+(i+1);s.textContent="CAM 0"+(i+1);b.dataset.i=i;b.append(im,s);b.onclick=()=>{if(window.__moraAdmin){window.__moraAdmin.img(i);return}zoom(im.src)};g.append(b)});
+  im.src=(src&&src.u)||art(i,"IMG_0"+(i+1));im.alt="صورة "+(i+1);im.style.objectPosition=((src&&src.x!==undefined?src.x:50)+"% "+((src&&src.y!==undefined?src.y:50)+"%"));im.style.setProperty("--z",(src&&src.z)||1);s.textContent="CAM 0"+(i+1);b.dataset.i=i;b.append(im,s);b.onclick=()=>{if(window.__moraAdmin){window.__moraAdmin.img(i);return}zoom(im.src)};g.append(b)});
  const w=$("works");w.textContent="";const prj=(ME.projects||[]).map((p,i)=>({p,i})).filter(o=>o.p&&(o.p[0]||o.p[1]||o.p[2]));
  prj.forEach((o,k)=>row("works",k,"📁",o.p[0]||"",o.p[1]||"",o.p[2]||"#","OPEN",o.i));
  const lk=$("links");lk.textContent="";const lks=(ME.links||[]).map((l,i)=>({l,i})).filter(o=>o.l&&o.l[2]&&String(o.l[2]).trim());
@@ -136,11 +138,11 @@ setInterval(()=>{if(document.hidden)return;for(const b of document.querySelector
 ;
 
 (()=>{const $=id=>document.getElementById(id);
-// التنقل بين الصور بالسحب وهي مكبرة
-const box=$("box"),pic=box.firstChild,all=()=>[...document.querySelectorAll("#cams img")];let x=null,swiped=false;
-pic.draggable=false;pic.style.touchAction="pan-y";
-pic.onpointerdown=e=>{x=e.clientX;swiped=false};
-pic.onpointerup=e=>{if(x===null)return;const d=e.clientX-x;x=null;if(Math.abs(d)<40)return;swiped=true;const l=all(),i=l.findIndex(im=>im.src===pic.src);if(i<0)return;pic.src=l[(i+(d<0?1:-1)+l.length)%l.length].src;pic.animate([{opacity:0,transform:`translateX(${d<0?60:-60}px)`},{opacity:1,transform:"none"}],300)};
-box.addEventListener("click",e=>{if(swiped){e.stopImmediatePropagation();swiped=false}},true);
-box.onclick=()=>{if(!swiped)box.close();swiped=false};
+// صورة واحدة مكبرة: تتقفل بالدوس أو بالسحب لتحت
+const box=$("box"),pic=box.firstChild;let y0=null,dy=0;
+pic.draggable=false;pic.style.touchAction="none";
+pic.onpointerdown=e=>{y0=e.clientY;dy=0;pic.style.transition="none";if(pic.setPointerCapture)pic.setPointerCapture(e.pointerId)};
+pic.onpointermove=e=>{if(y0===null)return;dy=e.clientY-y0;if(dy>0)pic.style.transform="translateY("+dy+"px) scale("+Math.max(.75,1-dy/700)+")"};
+pic.onpointerup=()=>{const d=dy;y0=null;pic.style.transition="";pic.style.transform="";if(d>70)box.close()};
+pic.onpointercancel=()=>{y0=null;pic.style.transform=""};
 })();

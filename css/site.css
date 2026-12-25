@@ -28,8 +28,8 @@ h1{font-size:clamp(2.2rem,11vw,4rem);line-height:1.5;animation:gl 2.4s steps(1) 
 .row i{font:normal 1.6rem sans-serif}.row em{font:normal .8rem "Share Tech Mono",monospace;color:var(--c)}
 .cams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .cams button{position:relative;padding:0;border:1px solid var(--g);background:none;cursor:pointer;overflow:hidden}
-.cams img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;transition:.3s}
-.cams button:hover img,.cams button:active img{transform:scale(1.12)}
+.cams img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block;transition:.3s;transform:scale(var(--z,1))}
+.cams button:hover img,.cams button:active img{transform:scale(calc(var(--z,1)*1.12))}
 .cams span{position:absolute;top:4px;left:8px;color:#fff;font:.75rem "Share Tech Mono",monospace;text-shadow:0 0 4px #000}
 .cams span::before{content:"● ";color:var(--r);animation:blink 1s steps(2) infinite}
 dialog{margin:auto;border:2px solid var(--g);background:var(--bg);padding:6px;max-width:92vw}dialog::backdrop{background:#04010aee}

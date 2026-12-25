@@ -89,13 +89,47 @@ function sectionTools(secEl,key,addLabel,onAdd){
  if(onAdd){var a=document.createElement("button");a.textContent="＋";a.title=addLabel;a.onclick=function(e){e.stopPropagation();onAdd()};d.appendChild(a)}
  secEl.appendChild(d);
 }
+function frameSheet(i){
+ var g=ME.gallery[i]||{u:"",z:1,x:50,y:50};
+ var cur={u:g.u||"",z:g.z||1,x:(g.x===undefined?50:g.x),y:(g.y===undefined?50:g.y)};
+ sheet("الصورة",function(b){
+  b.innerHTML='<div class="mhint">كبّر الصورة أو حرّكها جوه الإطار. اللي تشوفه هنا هو اللي هيظهر على الموقع.</div>';
+  var wrap=document.createElement("div");
+  wrap.style.cssText="position:relative;width:100%;max-width:260px;aspect-ratio:4/3;overflow:hidden;border:1px solid #00ff6a;margin:8px auto;touch-action:none;background:#120a1e";
+  var im=document.createElement("img");
+  im.style.cssText="width:100%;height:100%;object-fit:cover;display:block;user-select:none;-webkit-user-drag:none";
+  wrap.appendChild(im);b.appendChild(wrap);
+  var setView=function(){im.style.objectPosition=cur.x+"% "+cur.y+"%";im.style.transform="scale("+cur.z+")"};
+  var loadImg=function(){im.src=cur.u||art(0,"IMG")};
+  loadImg();setView();
+  var px=null,py=null;
+  wrap.addEventListener("pointerdown",function(e){px=e.clientX;py=e.clientY;if(wrap.setPointerCapture)wrap.setPointerCapture(e.pointerId);e.preventDefault()});
+  wrap.addEventListener("pointermove",function(e){if(px===null)return;var dx=e.clientX-px,dy=e.clientY-py;px=e.clientX;py=e.clientY;
+   cur.x=Math.max(0,Math.min(100,cur.x-dx/2));cur.y=Math.max(0,Math.min(100,cur.y-dy/2));setView()});
+  wrap.addEventListener("pointerup",function(){px=null});
+  wrap.addEventListener("pointercancel",function(){px=null});
+  var zl=document.createElement("input");zl.type="range";zl.min="1";zl.max="3";zl.step="0.05";zl.value=cur.z;
+  zl.oninput=function(){cur.z=parseFloat(zl.value);setView()};
+  b.appendChild(zl);
+  var f=document.createElement("input");f.type="file";f.accept="image/*";
+  f.onchange=function(){var file=f.files&&f.files[0];if(!file)return;toast("بيرفع...");
+   upload(file,"img").then(function(u){cur.u=u;loadImg();toast("اترفعت — دوس حفظ")}).catch(function(e){toast("فشل: "+e.message,1)})};
+  b.appendChild(f);
+  var r=document.createElement("div");r.className="r2";
+  r.appendChild(btn("حفظ",null,function(){var old=ME.gallery[i];
+   if(old&&old.u&&old.u!==cur.u)del("image","صورة من المعرض",old);
+   ME.gallery[i]={u:cur.u,z:cur.z,x:Math.round(cur.x),y:Math.round(cur.y)};
+   save();reRender();adminRefresh();closeSheet();toast("اتحفظت ✓")}));
+  r.appendChild(btn("رجّع التوسيط","red",function(){cur.z=1;cur.x=50;cur.y=50;zl.value=1;setView()}));
+  b.appendChild(r);
+ })}
 function imgTools(btn,idx){
  if(!btn||btn.querySelector(".mimg"))return;
  var d=document.createElement("div");d.className="mimg";
- var r=document.createElement("button");r.textContent="✎";r.title="تغيير الصورة";
- r.onclick=function(e){e.stopPropagation();pick(false).then(function(fs){if(!fs[0])return;toast("بيرفع...");upload(fs[0],"img").then(function(url){var old=ME.gallery[idx];if(old)del("image","صورة من المعرض",old);ME.gallery[idx]=url;reRender();adminRefresh();toast("اتغيرت ✓")}).catch(function(err){toast("فشل: "+err.message,1)})})};
+ var r=document.createElement("button");r.textContent="✎";r.title="تغيير الصورة وتوسيطها";
+ r.onclick=function(e){e.stopPropagation();frameSheet(idx)};
  var x=document.createElement("button");x.textContent="✕";x.title="حذف الصورة";
- x.onclick=function(e){e.stopPropagation();var old=ME.gallery[idx];if(old)del("image","صورة من المعرض",old);ME.gallery.splice(idx,1);reRender();adminRefresh();toast("راحت المحذوفات")};
+ x.onclick=function(e){e.stopPropagation();var old=ME.gallery[idx];if(old&&old.u)del("image","صورة من المعرض",old);ME.gallery.splice(idx,1);reRender();adminRefresh();toast("راحت المحذوفات")};
  d.appendChild(r);d.appendChild(x);btn.appendChild(d);
 }
 function rowTools(rowEl,kind,idx,openSheet){
@@ -121,7 +155,7 @@ function adminRefresh(){
  });
  sectionTools($("sec-gallery"),"gallery","إضافة صور",function(){pick(true).then(function(fs){if(!fs.length)return;toast("بيرفع "+fs.length+" صورة...");
   var ps=fs.map(function(f){return upload(f,"img").catch(function(){return null})});
-  Promise.all(ps).then(function(urls){urls.forEach(function(u){if(u)ME.gallery.push(u)});reRender();adminRefresh();toast("خلص ✓")})})});
+  Promise.all(ps).then(function(urls){urls.forEach(function(u){if(u)ME.gallery.push({u:u,z:1,x:50,y:50})});reRender();adminRefresh();toast("خلص ✓")})})});
  sectionTools($("sec-projects"),"projects","مشروع جديد",function(){ME.projects.push(["مشروع جديد","وصف قصير","#"]);reRender();adminRefresh()});
  sectionTools($("sec-contact"),"contact","رابط جديد",function(){ME.links.push(["🔗","رابط جديد",""]);reRender();adminRefresh()});
  sectionTools($("sec-identity"),"identity",null,null);
@@ -212,7 +246,7 @@ function passSheet(){
    .catch(function(err){e.textContent="مش اتحفظت: "+err.message})}))})}
 function restore(i){
  var it=ME.deleted[i];if(!it)return;
- if(it.kind==="image")ME.gallery.push(it.data);
+ if(it.kind==="image")ME.gallery.push(typeof it.data==="string"?{u:it.data,z:1,x:50,y:50}:it.data);
  else if(it.kind==="photo")ME.photo=it.data;
  else if(it.kind==="song"){if(ME.song)del("song",ME.song.title||"أغنية",ME.song);ME.song=it.data}
  else if(it.kind==="link")ME.links.push(it.data);
