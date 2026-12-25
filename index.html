@@ -1,39 +1,80 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#04010a">
-<title>mora_xl7</title>
-<meta name="claude:search" content="صفحة تعريف شخصية بالعربية بشكل غرفة تحكم هكرز، بالأخضر والأحمر والبنفسجي. فيها صورة ومشاريع ومعرض صور وروابط وكرة أرضية بتلف. Hacker style personal portfolio.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;900&family=Share+Tech+Mono&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/site.css?v=6">
-</head>
-<body>
-<div id="breach" class="mono" aria-hidden="true"><div><b>⚠ SYSTEM BREACH ⚠</b><p>loading profile</p><u></u></div></div>
-<canvas id="rain" aria-hidden="true"></canvas>
-<canvas id="earth" width="80" height="80" role="img" aria-label="كرة أرضية بتلف"></canvas>
-<main>
-<header class="mono"><span id="hdr">root@my-world:~#</span> <b>█</b><br><span id="st">SYSTEM ONLINE</span><br><span id="clock"></span></header>
-<section class="win id" id="sec-identity"><h2>الهوية<small>identity.sh</small></h2><div class="in">
- <div class="shot"><span></span><img id="me" alt="صورتي" decoding="async"></div>
- <p id="hello"></p><h1 id="name"></h1><p id="tag"></p></div></section>
-<section class="win" id="sec-gallery"><h2>معرض الصور<small>/cameras</small></h2><div class="in cams" id="cams"></div></section>
-<section class="win" id="sec-projects"><h2>مشاريعي<small>/projects</small></h2><div class="in" id="works"></div></section>
-<section class="win" id="sec-contact"><h2>تواصل معايا<small>/connect</small></h2><div class="in" id="links"></div></section>
-</main>
-<audio id="song" loop preload="none" playsinline></audio>
-<button id="mute" class="off" aria-label="كتم الصوت">🔊</button>
-<dialog id="box"><img alt="صورة مكبرة"></dialog>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#04010a" />
+    <title>mora_xl7</title>
+    <meta
+      name="claude:search"
+      content="صفحة تعريف شخصية بالعربية بشكل غرفة تحكم هكرز، بالأخضر والأحمر والبنفسجي. فيها صورة ومشاريع ومعرض صور وروابط وكرة أرضية بتلف. Hacker style personal portfolio."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;900&family=Share+Tech+Mono&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/site.css?v=6" />
+  </head>
+  <body>
+    <div id="breach" class="mono" aria-hidden="true">
+      <div>
+        <b>⚠ SYSTEM BREACH ⚠</b>
+        <p>loading profile</p>
+        <u></u>
+      </div>
+    </div>
+    <canvas id="rain" aria-hidden="true"></canvas>
+    <canvas id="earth" width="80" height="80" role="img" aria-label="كرة أرضية بتلف"></canvas>
+    <main>
+      <header class="mono">
+        <span id="hdr">root@my-world:~#</span> <b>█</b><br /><span id="st">SYSTEM ONLINE</span><br /><span
+          id="clock"
+        ></span>
+      </header>
+      <section class="win id" id="sec-identity">
+        <h2>الهوية<small>identity.sh</small></h2>
+        <div class="in">
+          <div class="shot"><span></span><img id="me" alt="صورتي" decoding="async" /></div>
+          <p id="hello"></p>
+          <h1 id="name"></h1>
+          <p id="tag"></p>
+        </div>
+      </section>
+      <section class="win" id="sec-gallery">
+        <h2>معرض الصور<small>/cameras</small></h2>
+        <div class="in cams" id="cams"></div>
+      </section>
+      <section class="win" id="sec-projects">
+        <h2>مشاريعي<small>/projects</small></h2>
+        <div class="in" id="works"></div>
+      </section>
+      <section class="win" id="sec-contact">
+        <h2>تواصل معايا<small>/connect</small></h2>
+        <div class="in" id="links"></div>
+      </section>
+    </main>
+    <audio id="song" loop preload="none" playsinline></audio>
+    <button id="mute" class="off" aria-label="كتم الصوت">🔊</button>
+    <dialog id="box"><img alt="صورة مكبرة" /></dialog>
 
+    <div id="bar"></div>
+    <div id="toast" aria-hidden="true"></div>
+    <button id="up" aria-label="اطلع لفوق">▲</button>
 
-<div id="bar"></div><div id="toast" aria-hidden="true"></div><button id="up" aria-label="اطلع لفوق">▲</button>
-
-
-
-<script src="js/site.js?v=6" defer></script>
-<script>(function(){if(!/[?&]admin\b/.test(location.search))return;function go(){var s=document.createElement("script");s.src="js/admin.js?v=6";document.body.appendChild(s)}if(document.readyState==="complete")go();else addEventListener("load",go)})();</script>
-</body>
+    <script src="js/site.js?v=6" defer></script>
+    <script>
+      (function () {
+        if (!/[?&]admin\b/.test(location.search)) return;
+        function go() {
+          var s = document.createElement("script");
+          s.src = "js/admin.js?v=6";
+          document.body.appendChild(s);
+        }
+        if (document.readyState === "complete") go();
+        else addEventListener("load", go);
+      })();
+    </script>
+  </body>
 </html>
