@@ -34,6 +34,7 @@ const SEED = {
     ["💬", "واتساب", "https://wa.me/"],
   ],
   sections: { identity: true, gallery: true, projects: true, contact: true },
+  contact: { photo: "" },
   song: null,
   bugs: null,
 };
@@ -173,7 +174,7 @@ function meCard() {
     s = document.createElement("small");
   d.className = "cme";
   f.className = "cshot";
-  im.src = ME.photo || art(0, "PHOTO");
+  im.src = (ME.contact && ME.contact.photo) || ME.photo || art(0, "PHOTO");
   im.alt = "صورتي";
   im.decoding = "async";
   im.onclick = () => zoom(im.src);
@@ -268,6 +269,7 @@ function norm(d) {
     }
   }
   if (Array.isArray(d.deleted)) m.deleted = d.deleted;
+  if (d.contact && typeof d.contact === "object") m.contact = { photo: String(d.contact.photo || "") };
   if (Array.isArray(d.gallery)) m.gallery = d.gallery.map(gnorm);
   if (Array.isArray(d.bugs)) m.bugs = d.bugs;
   else if (d.bugs === null) m.bugs = null;

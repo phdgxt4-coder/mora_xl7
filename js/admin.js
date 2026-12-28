@@ -14,6 +14,7 @@
   if (typeof ME === "undefined" || !ME) return;
   window.__moraNoPoll = true;
   if (!ME.deleted) ME.deleted = [];
+  if (!ME.contact || typeof ME.contact !== "object") ME.contact = { photo: "" };
 
   var CSS =
     "" +
@@ -505,6 +506,48 @@
       reRender();
       adminRefresh();
     });
+    (function () {
+      var sec = $("sec-contact");
+      if (!sec || sec.querySelector(".mphoto")) return;
+      var box = sec.querySelector(".msec");
+      if (!box) return;
+      var b = document.createElement("button");
+      b.className = "mphoto";
+      b.textContent = "🖼";
+      b.title = "صورة قسم تواصل معايا";
+      b.onclick = function (ev) {
+        ev.stopPropagation();
+        pick(false).then(function (fs) {
+          if (!fs[0]) return;
+          toast("بيرفع الصورة...");
+          upload(fs[0], "img")
+            .then(function (u) {
+              if (!ME.contact) ME.contact = { photo: "" };
+              ME.contact.photo = u;
+              reRender();
+              adminRefresh();
+              toast("صورة القسم اتحفظت ✓");
+            })
+            .catch(function (er) {
+              toast("مش اترفعت: " + er.message, 1);
+            });
+        });
+      };
+      box.appendChild(b);
+      if (ME.contact && ME.contact.photo) {
+        var c = document.createElement("button");
+        c.textContent = "✕";
+        c.title = "مسح صورة القسم";
+        c.onclick = function (ev) {
+          ev.stopPropagation();
+          ME.contact.photo = "";
+          reRender();
+          adminRefresh();
+          toast("صورة القسم اتشالت");
+        };
+        box.appendChild(c);
+      }
+    })();
     sectionTools($("sec-identity"), "identity", null, null);
     document.querySelectorAll("#cams>button").forEach(function (b) {
       imgTools(b, parseInt(b.dataset.i || "0", 10));
