@@ -47,15 +47,7 @@ module.exports = async (req, res) => {
       },
       body: JSON.stringify(row),
     });
-    if (!r.ok) {
-      let t = "";
-      try {
-        t = (await r.text()).slice(0, 200);
-      } catch (e) {}
-      res.status(502).json({ ok: false, s: r.status, e: t });
-      return;
-    }
-    res.status(200).json({ ok: true });
+    res.status(r.ok ? 200 : 502).json({ ok: r.ok });
   } catch (e) {
     res.status(200).json({ ok: false });
   }
