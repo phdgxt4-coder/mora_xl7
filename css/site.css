@@ -332,6 +332,43 @@ h1 {
   line-height: 1;
   opacity: 0.8;
 }
+#links .lnk .av {
+  position: relative;
+  align-self: center;
+  width: 66px;
+  height: 66px;
+  flex: none;
+  display: block;
+  margin-bottom: 2px;
+}
+#links .lnk .av .avimg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border: 1px solid var(--c);
+  box-shadow: 0 0 12px -3px var(--c);
+  background: #0b0416;
+}
+#links .lnk .av i {
+  position: absolute;
+  left: -7px;
+  bottom: -7px;
+  width: 26px;
+  height: 26px;
+  background: #0b0416;
+  border: 1px solid var(--c);
+  display: grid;
+  place-items: center;
+}
+#links .lnk .av i img {
+  width: 15px;
+  height: 15px;
+}
+html.ph #links .lnk .av {
+  width: 58px;
+  height: 58px;
+}
 #links .lnk:hover,
 #links .lnk:active,
 #links .lnk:focus-visible {
