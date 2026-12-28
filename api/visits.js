@@ -23,19 +23,19 @@ module.exports = async (req, res) => {
     }
     const key = process.env.SUPABASE_SECRET_KEY || "";
     if (!key) {
-      res.status(200).json({ ok: true, paused: true, visits: [] });
+      res.status(200).json({ ok: true, error: "nokey", visits: [] });
       return;
     }
     const r = await fetch(VISITS_SB + "/rest/v1/visits?select=*&order=ts.desc&limit=300", {
       headers: { apikey: key, Authorization: "Bearer " + key, Accept: "application/json" },
     });
     if (!r.ok) {
-      res.status(200).json({ ok: true, paused: true, visits: [] });
+      res.status(200).json({ ok: true, error: "read", status: r.status, visits: [] });
       return;
     }
     const visits = await r.json();
     res.status(200).json({ ok: true, visits: Array.isArray(visits) ? visits : [] });
   } catch (e) {
-    res.status(200).json({ ok: true, paused: true, visits: [], error: String(e).slice(0, 80) });
+    res.status(200).json({ ok: true, error: "net", visits: [] });
   }
 };
