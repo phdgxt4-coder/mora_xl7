@@ -190,7 +190,6 @@ function linkCard(o, k) {
     ic = document.createElement("i"),
     sp = document.createElement("span"),
     b = document.createElement("b"),
-    sm = document.createElement("small"),
     em = document.createElement("em"),
     name = cardLabel(o.l),
     brand = brandOf(o.u);
@@ -209,10 +208,24 @@ function linkCard(o, k) {
   svg.className = "lic";
   ic.appendChild(svg);
   b.textContent = name;
-  sm.textContent = handleOf(o.u);
-  sp.append(b, sm);
+  sp.append(b);
   em.textContent = "↗";
-  a.append(ic, sp, em);
+  const pic = o.l && typeof o.l[3] === "string" ? o.l[3].trim() : "";
+  if (pic) {
+    const av = document.createElement("span"),
+      pim = new Image();
+    av.className = "av";
+    pim.src = pic;
+    pim.alt = name;
+    pim.loading = "lazy";
+    pim.decoding = "async";
+    pim.className = "avimg";
+    av.append(pim, ic);
+    a.className = "row lnk hasav";
+    a.append(av, sp, em);
+  } else {
+    a.append(ic, sp, em);
+  }
   return a;
 }
 function row(to, i, icon, title, sub, url, hint, idx) {

@@ -30,6 +30,8 @@
     ".mimg{position:absolute;left:4px;bottom:4px;display:flex;gap:3px;z-index:4}" +
     ".mimg button{width:24px;height:24px;border:1px solid #00ff6a;background:#04010ad9;color:#00ff6a;border-radius:4px;font-size:12px;padding:0;cursor:pointer}" +
     ".mrow{position:absolute;left:4px;bottom:4px;display:flex;gap:3px;z-index:4}" +
+    ".mav{position:absolute;right:5px;bottom:4px;display:flex;gap:3px;z-index:4}" +
+    ".mav button{width:24px;height:24px;border:1px solid #00ff6a;background:#04010ad9;color:#00ff6a;border-radius:4px;font-size:12px;padding:0;cursor:pointer}" +
     ".mrow button{width:24px;height:24px;border:1px solid #a63dff;background:#04010ad9;color:#d9c8ff;border-radius:4px;font-size:12px;padding:0;cursor:pointer}" +
     ".row{position:relative}" +
     "#msheet{position:fixed;inset:0;z-index:70;background:#04010ae8;display:none;align-items:flex-start;justify-content:center;padding:36px 10px;overflow:auto}" +
@@ -547,6 +549,47 @@
         );
       }
       rowTools(r, "link", i, linkSheet);
+      if (l && !r.querySelector(".mav")) {
+        var avb = document.createElement("div");
+        avb.className = "mav";
+        var up = document.createElement("button");
+        up.textContent = "🖼";
+        up.title = "صورة البروفايل";
+        up.onclick = function (ev) {
+          ev.stopPropagation();
+          ev.preventDefault();
+          pick(false).then(function (fs) {
+            if (!fs[0]) return;
+            toast("بيرفع الصورة...");
+            upload(fs[0], "img")
+              .then(function (u) {
+                l[3] = u;
+                reRender();
+                adminRefresh();
+                toast("صورة البروفايل اتحفظت ✓");
+              })
+              .catch(function (e) {
+                toast("مش اترفعت: " + e.message, 1);
+              });
+          });
+        };
+        avb.appendChild(up);
+        if (l[3]) {
+          var rm = document.createElement("button");
+          rm.textContent = "✕";
+          rm.title = "مسح الصورة";
+          rm.onclick = function (ev) {
+            ev.stopPropagation();
+            ev.preventDefault();
+            l[3] = "";
+            reRender();
+            adminRefresh();
+            toast("الصورة اتشالت");
+          };
+          avb.appendChild(rm);
+        }
+        r.appendChild(avb);
+      }
     });
     var shot = document.querySelector(".shot");
     if (shot && !shot.querySelector(".mimg")) {
