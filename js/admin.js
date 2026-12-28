@@ -438,9 +438,16 @@
               list.innerHTML = '<div class="merr">كلمة السر غلط.</div>';
               return;
             }
-            if (o.j.paused) {
+            if (o.j.error === "read") {
               list.innerHTML =
-                '<div class="merr">الزيارات متوقفة مؤقتًا (المشروع مقفول بعد فترة خمول) — هترجع لوحدها بعد أول زيارة.</div>';
+                '<div class="merr">مفيش قراءة من قاعدة الزيارات دلوقتي (خطأ ' +
+                (o.j.status || "?") +
+                ') — جرّب تاني بعد شوية.</div>';
+              return;
+            }
+            if (o.j.error) {
+              list.innerHTML =
+                '<div class="merr">الزيارات متوقفة مؤقتًا — مفيش اتصال بقاعدة الزيارات. هترجع لوحدها بعد أول زيارة.</div>';
               return;
             }
             var v = o.j.visits || [];
