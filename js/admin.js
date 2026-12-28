@@ -592,47 +592,6 @@
         );
       }
       rowTools(r, "link", i, linkSheet);
-      if (l && !r.querySelector(".mav")) {
-        var avb = document.createElement("div");
-        avb.className = "mav";
-        var up = document.createElement("button");
-        up.textContent = "🖼";
-        up.title = "صورة البروفايل";
-        up.onclick = function (ev) {
-          ev.stopPropagation();
-          ev.preventDefault();
-          pick(false).then(function (fs) {
-            if (!fs[0]) return;
-            toast("بيرفع الصورة...");
-            upload(fs[0], "img")
-              .then(function (u) {
-                l[3] = u;
-                reRender();
-                adminRefresh();
-                toast("صورة البروفايل اتحفظت ✓");
-              })
-              .catch(function (e) {
-                toast("مش اترفعت: " + e.message, 1);
-              });
-          });
-        };
-        avb.appendChild(up);
-        if (l[3]) {
-          var rm = document.createElement("button");
-          rm.textContent = "✕";
-          rm.title = "مسح الصورة";
-          rm.onclick = function (ev) {
-            ev.stopPropagation();
-            ev.preventDefault();
-            l[3] = "";
-            reRender();
-            adminRefresh();
-            toast("الصورة اتشالت");
-          };
-          avb.appendChild(rm);
-        }
-        r.appendChild(avb);
-      }
     });
     var shot = document.querySelector(".shot");
     if (shot && !shot.querySelector(".mimg")) {
@@ -751,6 +710,49 @@
       a.value = l[0] || "";
       a.placeholder = "الأيقونة (إيموجي)";
       b.appendChild(a);
+      var pr = document.createElement("div");
+      pr.className = "r2";
+      var prev = document.createElement("img");
+      prev.className = "mthumb";
+      if (l[3]) prev.src = l[3];
+      else prev.style.display = "none";
+      var pb = document.createElement("button");
+      pb.textContent = "حط صورة";
+      pb.onclick = function () {
+        pick(false).then(function (fs) {
+          if (!fs[0]) return;
+          toast("بيرفع الصورة...");
+          upload(fs[0], "img")
+            .then(function (u) {
+              l[3] = u;
+              prev.src = u;
+              prev.style.display = "";
+              save();
+              reRender();
+              adminRefresh();
+              toast("صورة البروفايل اتحفظت ✓");
+            })
+            .catch(function (e) {
+              toast("مش اترفعت: " + e.message, 1);
+            });
+        });
+      };
+      var pclr = document.createElement("button");
+      pclr.textContent = "مسح الصورة";
+      pclr.className = "red";
+      pclr.onclick = function () {
+        l[3] = "";
+        prev.removeAttribute("src");
+        prev.style.display = "none";
+        save();
+        reRender();
+        adminRefresh();
+        toast("الصورة اتشالت");
+      };
+      pr.appendChild(prev);
+      pr.appendChild(pb);
+      pr.appendChild(pclr);
+      b.appendChild(pr);
       var s = document.createElement("div");
       s.className = "r2";
       s.appendChild(
