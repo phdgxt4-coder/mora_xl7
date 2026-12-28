@@ -72,6 +72,117 @@ function safeUrl(v) {
   return "https://" + v.replace(/^\/+/, "");
 }
 window.__moraSafeUrl = safeUrl;
+function linkLabel(name, url) {
+  let n = String(name == null ? "" : name).trim();
+  if (!n) {
+    try {
+      const u = new URL(url);
+      n = u.hostname.replace(/^www\./i, "") + u.pathname.replace(/\/+$/, "");
+    } catch (e) {
+      n = String(url || "");
+    }
+  }
+  n = n
+    .replace(/^https?:\/\//i, "")
+    .replace(/^www\./i, "")
+    .replace(/\/+$/, "");
+  return n || "رابط";
+}
+window.__moraLinkLabel = linkLabel;
+const BRANDS = {
+  "t.me": "telegram",
+  telegram: "telegram",
+  "telegram.me": "telegram",
+  "wa.me": "whatsapp",
+  "whatsapp.com": "whatsapp",
+  whatsapp: "whatsapp",
+  "facebook.com": "facebook",
+  "fb.com": "facebook",
+  "fb.me": "facebook",
+  facebook: "facebook",
+  "tiktok.com": "tiktok",
+  tiktok: "tiktok",
+  "instagram.com": "instagram",
+  instagram: "instagram",
+  "x.com": "x",
+  "twitter.com": "x",
+  twitter: "x",
+  "youtube.com": "youtube",
+  "youtu.be": "youtube",
+  youtube: "youtube",
+  "github.com": "github",
+  github: "github",
+  "snapchat.com": "snapchat",
+  snapchat: "snapchat",
+};
+function brandOf(url) {
+  let h = "";
+  try {
+    h = new URL(url).hostname.replace(/^www\./i, "").toLowerCase();
+  } catch (e) {
+    h = "";
+  }
+  return BRANDS[h] || "link";
+}
+function hostOf(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./i, "");
+  } catch (e) {
+    return "";
+  }
+}
+function meCard() {
+  const T = ME.texts || {},
+    d = document.createElement("div"),
+    f = document.createElement("div"),
+    im = new Image(),
+    t = document.createElement("div"),
+    b = document.createElement("b"),
+    s = document.createElement("small");
+  d.className = "cme";
+  f.className = "cshot";
+  im.src = ME.photo || art(0, "PHOTO");
+  im.alt = "صورتي";
+  im.decoding = "async";
+  im.onclick = () => zoom(im.src);
+  f.appendChild(im);
+  t.className = "cname";
+  b.textContent = T.name || "MORA";
+  s.textContent = T.tag || "Xl7";
+  t.append(b, s);
+  d.append(f, t);
+  return d;
+}
+function linkCard(o, k) {
+  const a = document.createElement("a"),
+    ic = document.createElement("i"),
+    sp = document.createElement("span"),
+    b = document.createElement("b"),
+    sm = document.createElement("small"),
+    em = document.createElement("em"),
+    name = linkLabel(o.l && o.l[1], o.u),
+    brand = brandOf(o.u);
+  a.className = "row lnk";
+  a.href = o.u;
+  a.target = "_blank";
+  a.rel = "noopener";
+  a.dataset.i = o.i;
+  a.style.setProperty("--c", C[k % 3]);
+  a.setAttribute("aria-label", name);
+  const svg = new Image();
+  svg.src = "assets/" + brand + ".svg";
+  svg.alt = "";
+  svg.loading = "lazy";
+  svg.decoding = "async";
+  svg.className = "lic";
+  ic.appendChild(svg);
+  b.textContent = name;
+  sm.textContent = o.l && String(o.l[1] || "").trim() ? hostOf(o.u) : "";
+  sp.append(b, sm);
+  em.textContent = "↗";
+  a.append(ic, sp, em);
+  return a;
+}
 function row(to, i, icon, title, sub, url, hint, idx) {
   const a = document.createElement("a");
   a.className = "row";
@@ -244,9 +355,13 @@ function renderAll() {
   const lks = (ME.links || [])
     .map((l, i) => ({ l, i, u: safeUrl(l && l[2]) }))
     .filter((o) => o.u);
-  lks.forEach((o, k) =>
-    row("links", k, o.l[0] || "🔗", o.l[1] || "", "", o.u, "CONNECT", o.i),
-  );
+  if (lks.length) {
+    lk.classList.add("cards");
+    lk.appendChild(meCard());
+    lks.forEach((o, k) => lk.appendChild(linkCard(o, k)));
+  } else {
+    lk.classList.remove("cards");
+  }
   sec("sec-identity", S.identity !== false);
   sec("sec-gallery", S.gallery !== false && gal.length > 0);
   sec("sec-projects", S.projects !== false && prj.length > 0);
