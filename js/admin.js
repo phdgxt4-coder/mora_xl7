@@ -412,6 +412,66 @@
     d.appendChild(x);
     btn.appendChild(d);
   }
+  function visitsSheet() {
+    sheet("الزيارات", function (b) {
+      b.innerHTML =
+        '<div class="mhint">الزيارات بتتسجل بـIP والمدينة/الدولة من Vercel والجهاز — من غير GPS ومن غير أي إذن من الزائر. ادخل كلمة سر الإدارة عشان تشوفها.</div>';
+      var pw = document.createElement("input");
+      pw.type = "password";
+      pw.placeholder = "كلمة سر الإدارة";
+      b.appendChild(pw);
+      var list = document.createElement("div");
+      var go = btn("اعرض الزيارات", null, function () {
+        list.innerHTML = '<div class="mhint">بيجيب...</div>';
+        fetch("/api/visits", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ password: pw.value }),
+        })
+          .then(function (r) {
+            return r.json().then(function (j) {
+              return { ok: r.ok, j: j };
+            });
+          })
+          .then(function (o) {
+            if (!o.ok || !o.j.ok) {
+              list.innerHTML = '<div class="merr">كلمة السر غلط.</div>';
+              return;
+            }
+            if (o.j.paused) {
+              list.innerHTML =
+                '<div class="merr">الزيارات متوقفة مؤقتًا (المشروع مقفول بعد فترة خمول) — هترجع لوحدها بعد أول زيارة.</div>';
+              return;
+            }
+            var v = o.j.visits || [];
+            if (!v.length) {
+              list.innerHTML = '<div class="mhint">مفيش زيارات لسه.</div>';
+              return;
+            }
+            list.innerHTML = "";
+            v.forEach(function (x) {
+              var d = document.createElement("div");
+              d.className = "r2";
+              var t = "";
+              try {
+                t = new Date(x.ts).toLocaleString("en-GB");
+              } catch (e) {}
+              d.innerHTML = '<div class="grow"><b></b><small></small></div>';
+              d.querySelector("b").textContent =
+                (x.city || "?") + " — " + (x.country || "?") + (x.path ? "  " + x.path : "");
+              d.querySelector("small").textContent =
+                t + " · " + (x.ip || "?") + " · " + String(x.ua || "").slice(0, 40);
+              list.appendChild(d);
+            });
+          })
+          .catch(function () {
+            list.innerHTML = '<div class="merr">مش قادر أوصل للسيرفر.</div>';
+          });
+      });
+      b.appendChild(go);
+      b.appendChild(list);
+    });
+  }
   function rowTools(rowEl, kind, idx, openSheet) {
     if (!rowEl || rowEl.querySelector(".mrow")) return;
     var d = document.createElement("div");
@@ -1157,6 +1217,7 @@
       ["أغنية", songSheet],
       ["الفيروسات", bugSheet],
       ["كلمة السر", passSheet],
+      ["الزيارات", visitsSheet],
       ["رجّع الأصل", resetSheet],
     ].forEach(function (x) {
       var b = document.createElement("button");

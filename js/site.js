@@ -457,6 +457,18 @@ setInterval(() => {
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && !window.__moraNoPoll) pull();
 });
+try {
+  fetch("/api/track", {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      path: location.pathname + location.search.replace(/[?&]admin\b/, ""),
+      referrer: document.referrer || "",
+      kind: "page",
+    }),
+    keepalive: true,
+  }).catch(() => {});
+} catch (e) {}
 setInterval(() => ($("clock").textContent = new Date().toLocaleTimeString("en-GB")), 1000);
 addEventListener("pointerdown", (e) => {
   if (calm || $("box").open) return;
