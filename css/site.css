@@ -199,9 +199,15 @@ h1 {
   transform: translateX(-8px);
   box-shadow: 0 0 18px var(--c);
 }
+.row span {
+  min-width: 0;
+}
 .row b {
   display: block;
   font-weight: 900;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  unicode-bidi: plaintext;
 }
 .row small {
   opacity: 0.75;
@@ -214,6 +220,127 @@ h1 {
     normal 0.8rem "Share Tech Mono",
     monospace;
   color: var(--c);
+}
+/* contact cards */
+#links.cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  align-items: stretch;
+}
+#links .cme {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 2px 12px;
+  margin-bottom: 2px;
+  border-bottom: 1px dashed #a63dff66;
+}
+#links .cshot {
+  width: 62px;
+  height: 62px;
+  flex: none;
+  padding: 4px;
+  background:
+    linear-gradient(var(--g), var(--g)) 0 0,
+    linear-gradient(var(--r), var(--r)) 100% 0,
+    linear-gradient(var(--r), var(--r)) 0 100%,
+    linear-gradient(var(--g), var(--g)) 100% 100%;
+  background-size: 18px 18px;
+  background-repeat: no-repeat;
+}
+#links .cshot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  cursor: zoom-in;
+  filter: contrast(1.1);
+}
+#links .cname b {
+  display: block;
+  font: 900 1.3rem Cairo, sans-serif;
+  line-height: 1.3;
+}
+#links .cname small {
+  display: block;
+  font: 0.8rem "Share Tech Mono", monospace;
+  color: var(--g);
+  direction: ltr;
+  text-align: right;
+}
+#links .lnk {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 7px;
+  text-align: center;
+  padding: 14px 8px 12px;
+  margin: 0;
+  min-height: 0;
+}
+#links .lnk i {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 1px solid var(--c);
+  background: #0b0416;
+  box-shadow: 0 0 12px -2px var(--c);
+  animation: none;
+  font-size: 1.3rem;
+}
+#links .lnk i img {
+  width: 24px;
+  height: 24px;
+  display: block;
+}
+#links .lnk b {
+  font-size: 0.92rem;
+  line-height: 1.35;
+  max-width: 100%;
+}
+#links .lnk small {
+  font: 0.65rem "Share Tech Mono", monospace;
+  color: var(--c);
+  opacity: 0.8;
+  direction: ltr;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+#links .lnk em {
+  position: absolute;
+  top: 7px;
+  left: 8px;
+  font-size: 0.7rem;
+  line-height: 1;
+  opacity: 0.8;
+}
+#links .lnk:hover,
+#links .lnk:active,
+#links .lnk:focus-visible {
+  transform: none;
+  background: #a63dff22;
+  border-color: var(--c);
+  box-shadow: 0 0 16px -4px var(--c);
+}
+html.ph #links.cards {
+  gap: 8px;
+}
+html.ph #links .lnk {
+  padding: 12px 6px 10px;
+  gap: 6px;
+  min-height: 0;
+}
+html.ph #links .lnk b {
+  font-size: 0.85rem;
+}
+html.ph #links .cshot {
+  width: 56px;
+  height: 56px;
 }
 .cams {
   display: grid;
