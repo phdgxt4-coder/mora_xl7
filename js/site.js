@@ -72,23 +72,62 @@ function safeUrl(v) {
   return "https://" + v.replace(/^\/+/, "");
 }
 window.__moraSafeUrl = safeUrl;
-function linkLabel(name, url) {
-  let n = String(name == null ? "" : name).trim();
-  if (!n) {
-    try {
-      const u = new URL(url);
-      n = u.hostname.replace(/^www\./i, "") + u.pathname.replace(/\/+$/, "");
-    } catch (e) {
-      n = String(url || "");
-    }
+const BRAND_NAMES = {
+  telegram: "تليجرام",
+  whatsapp: "واتساب",
+  facebook: "فيسبوك",
+  tiktok: "تيك توك",
+  instagram: "إنستجرام",
+  x: "إكس",
+  youtube: "يوتيوب",
+  github: "جيت هب",
+  snapchat: "سناب شات",
+  link: "رابط",
+};
+function looksLink(v) {
+  const s = String(v == null ? "" : v).trim();
+  return /^https?:\/\//i.test(s) || /^[a-z0-9][a-z0-9-]*(\.[a-z0-9-]+)+(\/|$)/i.test(s);
+}
+function urlHost(u) {
+  try {
+    return new URL(u).hostname.replace(/^www\./i, "").toLowerCase();
+  } catch (e) {
+    return "";
   }
-  n = n
-    .replace(/^https?:\/\//i, "")
-    .replace(/^www\./i, "")
-    .replace(/\/+$/, "");
-  return n || "رابط";
+}
+function urlPath(u) {
+  try {
+    return new URL(u).pathname.replace(/\/+$/, "");
+  } catch (e) {
+    return "";
+  }
+}
+function linkLabel(name, url, brand) {
+  let n = String(name == null ? "" : name).trim();
+  if (looksLink(n)) n = "";
+  if (!n) n = BRAND_NAMES[brand] || urlHost(url) || "رابط";
+  return n;
 }
 window.__moraLinkLabel = linkLabel;
+function handleOf(u) {
+  try {
+    const x = new URL(u);
+    return x.hostname.replace(/^www\./i, "") + x.pathname.replace(/\/+$/, "");
+  } catch (e) {
+    return "";
+  }
+}
+function resolveUrl(link) {
+  const raw = safeUrl(link && link[2]);
+  const alt = link && looksLink(link[1]) ? safeUrl(link[1]) : "";
+  if (alt && urlPath(alt) && (!raw || (urlHost(alt) === urlHost(raw) && !urlPath(raw)))) return alt;
+  return raw;
+}
+function cardLabel(link) {
+  const u = resolveUrl(link);
+  return linkLabel(link && link[1], u, brandOf(u));
+}
+window.__moraCardLabel = cardLabel;
 const BRANDS = {
   "t.me": "telegram",
   telegram: "telegram",
@@ -124,13 +163,6 @@ function brandOf(url) {
   }
   return BRANDS[h] || "link";
 }
-function hostOf(url) {
-  try {
-    return new URL(url).hostname.replace(/^www\./i, "");
-  } catch (e) {
-    return "";
-  }
-}
 function meCard() {
   const T = ME.texts || {},
     d = document.createElement("div"),
@@ -160,7 +192,7 @@ function linkCard(o, k) {
     b = document.createElement("b"),
     sm = document.createElement("small"),
     em = document.createElement("em"),
-    name = linkLabel(o.l && o.l[1], o.u),
+    name = cardLabel(o.l),
     brand = brandOf(o.u);
   a.className = "row lnk";
   a.href = o.u;
@@ -177,7 +209,7 @@ function linkCard(o, k) {
   svg.className = "lic";
   ic.appendChild(svg);
   b.textContent = name;
-  sm.textContent = o.l && String(o.l[1] || "").trim() ? hostOf(o.u) : "";
+  sm.textContent = handleOf(o.u);
   sp.append(b, sm);
   em.textContent = "↗";
   a.append(ic, sp, em);
@@ -353,7 +385,7 @@ function renderAll() {
   const lk = $("links");
   lk.textContent = "";
   const lks = (ME.links || [])
-    .map((l, i) => ({ l, i, u: safeUrl(l && l[2]) }))
+    .map((l, i) => ({ l, i, u: resolveUrl(l) }))
     .filter((o) => o.u);
   if (lks.length) {
     lk.classList.add("cards");

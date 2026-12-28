@@ -539,7 +539,7 @@
         ed(
           r.querySelector("b"),
           function () {
-            return l[1] || "";
+            return window.__moraCardLabel ? window.__moraCardLabel(l) : l[1] || "";
           },
           function (v) {
             l[1] = v;
