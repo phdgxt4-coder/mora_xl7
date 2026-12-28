@@ -232,6 +232,7 @@ h1 {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 12px;
   padding: 2px 2px 12px;
   margin-bottom: 2px;
@@ -273,7 +274,7 @@ h1 {
 #links .lnk {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: stretch;
   justify-content: flex-start;
   gap: 7px;
   text-align: center;
@@ -284,6 +285,7 @@ h1 {
 #links .lnk i {
   display: grid;
   place-items: center;
+  align-self: center;
   width: 44px;
   height: 44px;
   flex: none;
@@ -298,17 +300,28 @@ h1 {
   height: 24px;
   display: block;
 }
+#links .lnk span {
+  width: 100%;
+  min-width: 0;
+}
 #links .lnk b {
   font-size: 0.92rem;
   line-height: 1.35;
   max-width: 100%;
+  text-align: center;
 }
 #links .lnk small {
-  font: 0.65rem "Share Tech Mono", monospace;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font: 0.63rem "Share Tech Mono", monospace;
   color: var(--c);
   opacity: 0.8;
   direction: ltr;
+  text-align: center;
   max-width: 100%;
+  word-break: break-all;
   overflow-wrap: anywhere;
 }
 #links .lnk em {
